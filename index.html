@@ -92,13 +92,12 @@
 
     main {
       flex: 1;
-      display: grid;
-      place-items: center;
       padding: 68px 0 78px;
     }
 
     .hero {
       width: min(100%, 720px);
+      margin: 0 auto 66px;
       text-align: center;
       animation: rise-in .7s ease both;
     }
@@ -149,37 +148,6 @@
       line-height: 1.7;
     }
 
-    .empty-card {
-      width: min(100%, 510px);
-      min-height: 142px;
-      margin: 34px auto 24px;
-      padding: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 17px;
-      border: 1px solid rgba(255, 255, 255, .09);
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
-      text-align: left;
-    }
-
-    .empty-icon {
-      width: 48px;
-      height: 48px;
-      flex: 0 0 48px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(184, 137, 255, .2);
-      border-radius: 15px;
-      background: rgba(152, 86, 255, .12);
-      color: #c99eff;
-      font-size: 21px;
-    }
-
-    .empty-card h2 { margin: 0 0 6px; font-size: 15px; }
-    .empty-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -209,6 +177,114 @@
     .primary-button svg { width: 18px; height: 18px; }
     .secondary-button { min-height: 48px; padding: 0 18px; font-size: 14px; }
     .secondary-button svg { width: 17px; height: 17px; }
+
+    .games-section { width: min(100%, 1040px); margin: 0 auto; }
+
+    .games-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 12px;
+    }
+
+    .section-kicker {
+      margin: 0 0 7px;
+      color: #c69bff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .games-heading h2 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 32px);
+      letter-spacing: -.05em;
+    }
+
+    .game-search {
+      width: min(280px, 42vw);
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .045);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .game-search::placeholder { color: #817a90; }
+    .game-count { margin: 0 0 18px; color: #91899f; font-size: 12px; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+      color: inherit;
+      text-decoration: none;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--game-color) 55%, transparent);
+      background: rgba(255, 255, 255, .075);
+    }
+
+    .game-art {
+      position: relative;
+      height: 132px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 11px;
+      background:
+        radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--game-color) 48%, transparent), transparent 42%),
+        linear-gradient(135deg, color-mix(in srgb, var(--game-color) 34%, #171324), #171324 76%);
+    }
+
+    .game-art::before, .game-art::after {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 34%;
+      content: "";
+      transform: rotate(28deg);
+    }
+
+    .game-art::after { width: 100px; height: 100px; transform: rotate(58deg); }
+
+    .game-mark {
+      z-index: 1;
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35));
+      transition: transform .18s ease;
+    }
+
+    .game-card:hover .game-mark { transform: scale(1.12) rotate(-5deg); }
+
+    .game-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 3px 3px;
+    }
+
+    .game-title { overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .game-arrow { color: #a89bbd; font-size: 14px; }
+    .no-games { padding: 28px 0; color: var(--muted); text-align: center; }
 
     footer {
       min-height: 64px;
@@ -289,7 +365,15 @@
       .page { width: min(100% - 32px, 1120px); }
       header { height: 76px; }
       main { padding: 50px 0 56px; }
-      .empty-card { padding: 18px; }
+      .hero { margin-bottom: 48px; }
+      .games-heading { align-items: stretch; flex-direction: column; gap: 14px; }
+      .game-search { width: 100%; }
+      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .game-card { padding: 7px; border-radius: 14px; }
+      .game-art { height: 112px; }
+      .game-mark { font-size: 48px; }
+      .game-info { padding-top: 9px; }
+      .game-title { font-size: 12px; }
       footer { min-height: 70px; font-size: 11px; }
     }
 
@@ -318,15 +402,7 @@
       <section class="hero" aria-labelledby="headline">
         <div class="eyebrow">Your next favorite corner of the web</div>
         <h1 id="headline">Welcome to <span id="headline-name">Xelora</span></h1>
-        <p class="intro">A little space to hang out, connect, and see what’s next. The game shelf is empty for now—but the community is open.</p>
-
-        <div class="empty-card">
-          <div class="empty-icon" aria-hidden="true">✦</div>
-          <div>
-            <h2>No games just yet</h2>
-            <p>We’re getting things ready. In the meantime, come say hello and help shape what <span id="card-name">Xelora</span> becomes.</p>
-          </div>
-        </div>
+        <p class="intro">Pick a game from the collection and jump straight in. Search for a favorite or browse what’s new.</p>
 
         <div class="actions">
           <a class="primary-button" href="https://discord.gg/h82yKXEkhh" target="_blank" rel="noopener noreferrer">
@@ -342,6 +418,19 @@
             Report a bug
           </button>
         </div>
+      </section>
+
+      <section class="games-section" aria-labelledby="games-title">
+        <div class="games-heading">
+          <div>
+            <p class="section-kicker">The collection</p>
+            <h2 id="games-title">Pick a game</h2>
+          </div>
+          <input class="game-search" id="game-search" type="search" placeholder="Search games..." aria-label="Search games">
+        </div>
+        <p class="game-count" id="game-count" aria-live="polite"></p>
+        <div class="game-grid" id="game-grid"></div>
+        <p class="no-games" id="no-games" hidden>No games match that search.</p>
       </section>
     </main>
 
@@ -387,7 +476,7 @@
       <label class="field" for="report-details">What went wrong?
         <textarea id="report-details" name="details" maxlength="2000" placeholder="Describe the issue..." required></textarea>
       </label>
-      <p class="hint">Submitting sends your IP address, browser type, submission date and time, and time on this page to the Xelora team. Please don’t include passwords or other sensitive information.</p>
+      <p class="hint">Please don’t include passwords or other sensitive information.</p>
       <p class="status" id="report-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" data-close>Cancel</button>
@@ -406,13 +495,95 @@
     const siteIcon = document.querySelector("#site-icon");
     const defaultName = "Xelora";
     const pageOpenedAt = performance.now();
+    const gameGrid = document.querySelector("#game-grid");
+    const gameSearch = document.querySelector("#game-search");
+    const gameCount = document.querySelector("#game-count");
+    const noGames = document.querySelector("#no-games");
+    const games = [
+      { title: "Basketball Stars", path: "basketball-stars", mark: "🏀", color: "#ef8b45" },
+      { title: "Bit Planes", path: "bit-planes", mark: "✈️", color: "#55bfe9" },
+      { title: "Block Blast", path: "block-blast", mark: "🧱", color: "#ca70ee" },
+      { title: "BitLife", path: "bitlife", mark: "🧬", color: "#f0bf50" },
+      { title: "Bloons TD", path: "BTD-1", mark: "🎈", color: "#ed6679" },
+      { title: "COD Zombies", path: "cod-zombies", mark: "🧟", color: "#76c96e" },
+      { title: "Cookie Clicker", path: "cookie-clicker", mark: "🍪", color: "#dd9e50" },
+      { title: "Crossy Road", path: "crossy-road", mark: "🐔", color: "#efc656" },
+      { title: "DOOM", path: "doom", mark: "👹", color: "#df5864" },
+      { title: "Drift Boss", path: "drift-boss", mark: "🏎️", color: "#56b9ef" },
+      { title: "Drift Hunters", path: "drift-hunters", mark: "🚘", color: "#78d887" },
+      { title: "FNAF 2", path: "FNAF-2", mark: "🐻", color: "#a77aef" },
+      { title: "Flappy Bird", path: "flappy-birb", mark: "🐦", color: "#edc84f" },
+      { title: "Google Snake", path: "Google-snake", mark: "🐍", color: "#58c984" },
+      { title: "Madalin Stunt Cars 3", path: "madalin-stunt-cars-3", mark: "🏎️", color: "#e4778d" },
+      { title: "Moto X3M", path: "moto-x3m", mark: "🏍️", color: "#f09b51" },
+      { title: "Nintendo 64", path: "nintendo-64/dist/index.html", mark: "🎮", color: "#8873ec" },
+      { title: "Poly Track", path: "poly-track", mark: "🏁", color: "#52cbbb" },
+      { title: "Real Flight Simulator", path: "REAL-FS", mark: "🛩️", color: "#8daef0" },
+      { title: "Retro Bowl", path: "retro-bowl", mark: "🏈", color: "#d99b4c" },
+      { title: "Retro Bowl College", path: "retro-bowl-collage", mark: "🎓", color: "#ad83ec" },
+      { title: "Slope", path: "slope", mark: "🔴", color: "#ec5d69" },
+      { title: "Snow Rider", path: "snow-rider", mark: "🛷", color: "#71cdec" },
+      { title: "Stickman Hook", path: "stickman-hook", mark: "🪝", color: "#a779e7" },
+      { title: "Space Company", path: "space-company", mark: "🚀", color: "#8773ec" },
+      { title: "Subway Surfers Beijing", path: "subway-surfers-beijing", mark: "🚇", color: "#ed8b60" },
+      { title: "Subway Surfers SF", path: "subwaysurfers-sf", mark: "🌉", color: "#5ec9bb" },
+      { title: "Tiny Fishing", path: "tiny-fishing", mark: "🎣", color: "#5ab8e1" },
+      { title: "Tetris", path: "tetris", mark: "🧩", color: "#9b75e8", host: "nintendoboi222" },
+      { title: "Ragdoll Archers", path: "ragdoll-archers", mark: "🏹", color: "#e28c54", host: "nintendoboi222" },
+      { title: "Missiles", path: "missiles", mark: "🚀", color: "#e45b6d", host: "nintendoboi222" },
+      { title: "Craft Mine", path: "craft-mine", mark: "⛏️", color: "#d29a59", host: "nintendoboi222" }
+    ];
+
+    function renderGames() {
+      const query = gameSearch.value.trim().toLowerCase();
+      const filteredGames = games.filter((game) =>
+        game.title.toLowerCase().includes(query) || game.path.toLowerCase().includes(query)
+      );
+      gameGrid.replaceChildren();
+
+      filteredGames.forEach((game) => {
+        const host = game.host || "nintendoboi22";
+        const card = document.createElement("a");
+        card.className = "game-card";
+        card.href = `https://${host}.github.io/games/${game.path}`;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.style.setProperty("--game-color", game.color);
+        card.setAttribute("aria-label", `Play ${game.title} in a new tab`);
+
+        const art = document.createElement("span");
+        art.className = "game-art";
+        art.setAttribute("aria-hidden", "true");
+        const mark = document.createElement("span");
+        mark.className = "game-mark";
+        mark.textContent = game.mark;
+        art.append(mark);
+
+        const info = document.createElement("span");
+        info.className = "game-info";
+        const title = document.createElement("span");
+        title.className = "game-title";
+        title.textContent = game.title;
+        const arrow = document.createElement("span");
+        arrow.className = "game-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        info.append(title, arrow);
+        card.append(art, info);
+        gameGrid.append(card);
+      });
+
+      gameCount.textContent = query
+        ? `${filteredGames.length} of ${games.length} games`
+        : `${games.length} games`;
+      noGames.hidden = filteredGames.length > 0;
+    }
 
     function applySettings(settings) {
       const name = settings.name || defaultName;
       document.title = name;
       document.querySelector("#brand-name").textContent = name;
       document.querySelector("#headline-name").textContent = name;
-      document.querySelector("#card-name").textContent = name;
       siteNameInput.value = name;
       classroomIconInput.checked = Boolean(settings.classroomIcon);
       siteIcon.href = settings.classroomIcon ? "google-classroom-icon.png" : "xelora1.png";
@@ -425,6 +596,9 @@
       console.error("Could not load saved site settings.", error);
       applySettings({});
     }
+
+    renderGames();
+    gameSearch.addEventListener("input", renderGames);
 
     document.querySelector("#open-settings").addEventListener("click", () => {
       document.querySelector("#settings-status").textContent = "";

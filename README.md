@@ -1,5 +1,9 @@
 # Xelora
 
+## Game catalog
+
+The homepage shows 32 searchable game links. Each card uses a themed icon tile and opens its game in a new tab.
+
 ## Bug reports
 
 The public report form sends the report text and time on the current page to the `bug-reports` Supabase Edge Function. On submission, the function adds a best-effort client IP from the proxy headers, identifies the browser from the request's user-agent, and adds the server-side UTC submission time. The form discloses these details before submission.
