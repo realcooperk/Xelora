@@ -208,7 +208,7 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  const gameRoute = /^\/xelora\/[a-z0-9-]+\/?$/i.test(pathname);
+  const gameRoute = /^\/(?:xelora\/)?games\/[a-z0-9-]+\/?$/i.test(pathname);
   const routeAssetPath = pathname.startsWith("/xelora/")
     ? pathname.slice("/xelora".length)
     : pathname;

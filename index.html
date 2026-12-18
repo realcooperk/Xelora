@@ -316,6 +316,14 @@
       background: #05040a;
     }
 
+    .game-frame:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      border: 0;
+      border-radius: 0;
+    }
+
     .game-note { margin: 10px 0 0; color: #8f879e; font-size: 12px; }
 
     footer {
@@ -438,6 +446,7 @@
           <a id="back-to-games" href="/">← All games</a>
           <span class="game-view-title" id="game-view-title"></span>
           <a id="original-game-link" href="#" target="_blank" rel="noopener noreferrer">Open game site ↗</a>
+          <button class="secondary-button" id="toggle-game-fullscreen" type="button">Fullscreen</button>
         </div>
         <iframe class="game-frame" id="game-frame" title="Game player" allow="autoplay; fullscreen; gamepad" referrerpolicy="no-referrer"></iframe>
         <p class="game-note">The game is hosted by its original site. If it does not load here, use “Open game site.”</p>
@@ -546,6 +555,8 @@
     const noGames = document.querySelector("#no-games");
     const gameView = document.querySelector("#game-view");
     const gameFrame = document.querySelector("#game-frame");
+    const fullscreenButton = document.querySelector("#toggle-game-fullscreen");
+    const gameNote = document.querySelector(".game-note");
     const gameViewTitle = document.querySelector("#game-view-title");
     const originalGameLink = document.querySelector("#original-game-link");
     const hero = document.querySelector(".hero");
@@ -599,7 +610,7 @@
     function getSiteBasePath() {
       const segments = window.location.pathname.split("/").filter(Boolean);
       const routeIndex = segments.findIndex((segment, index) =>
-        segment.toLowerCase() === "xelora" && segments.length - index === 2
+        segment.toLowerCase() === "games" && segments.length - index === 2
       );
 
       if (routeIndex >= 0) {
@@ -633,7 +644,7 @@
         card.className = "game-card";
         card.href = window.location.protocol === "file:"
           ? getGameUrl(game)
-          : `${siteBasePath}/xelora/${slug}`;
+          : `${siteBasePath}/games/${slug}`;
         card.target = "_blank";
         card.rel = "noopener noreferrer";
         card.style.setProperty("--game-color", game.color);
@@ -687,7 +698,7 @@
       }
 
       const route = window.location.pathname.slice(siteBasePath.length);
-      const match = route.match(/^\/xelora\/([a-z0-9-]+)\/?$/i);
+      const match = route.match(/^\/games\/([a-z0-9-]+)\/?$/i);
       if (!match) return;
 
       const game = gamesBySlug.get(match[1].toLowerCase());
@@ -703,9 +714,34 @@
     }
 
     const routeFromFallback = new URLSearchParams(window.location.search).get("route");
-    if (routeFromFallback && /^xelora\/[a-z0-9-]+\/?$/i.test(routeFromFallback)) {
+    if (routeFromFallback && /^games\/[a-z0-9-]+\/?$/i.test(routeFromFallback)) {
       window.history.replaceState(null, "", `${siteBasePath}/${routeFromFallback}`);
     }
+
+    function updateFullscreenButton() {
+      const isFullscreen = document.fullscreenElement === gameFrame;
+      fullscreenButton.textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+      fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+    }
+
+    fullscreenButton.addEventListener("click", async () => {
+      if (!document.fullscreenEnabled || !gameFrame.requestFullscreen) {
+        gameNote.textContent = "Fullscreen is not supported by this browser.";
+        return;
+      }
+
+      try {
+        if (document.fullscreenElement === gameFrame) {
+          await document.exitFullscreen();
+        } else {
+          await gameFrame.requestFullscreen();
+        }
+      } catch (error) {
+        console.error("Could not change fullscreen mode.", error);
+        gameNote.textContent = "Could not enter fullscreen. Your browser may block fullscreen for this game.";
+      }
+    });
+    document.addEventListener("fullscreenchange", updateFullscreenButton);
 
     try {
       const savedSettings = JSON.parse(localStorage.getItem("xelora-settings") || "{}");

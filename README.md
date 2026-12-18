@@ -3,7 +3,7 @@
 ## Game catalog
 
 The homepage shows 32 searchable game links. Each card uses a themed icon tile and opens its game in a new tab.
-Game launch routes use `/xelora/<game-slug>`; the Node server serves the homepage for those paths and the page embeds the selected game.
+Game launch routes use `/games/<game-slug>` (for example, `https://realcooperk.github.io/xelora/games/slope`). The Node server serves the homepage for these paths, and the page embeds the selected game with a fullscreen control.
 The included GitHub Actions workflow deploys the static site on pushes to `main` or `master`. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions**. The first deployment is required before the Pages URL becomes available.
 `404.html` restores game routes on GitHub Pages, including project sites hosted below `/<repository-name>/`. The site adjusts its asset and navigation URLs to that project path.
 
