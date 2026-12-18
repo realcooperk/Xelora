@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opening Xelora…</title>
+  </head>
+  <body>
+    <p>Opening Xelora…</p>
+    <script>
+      const segments = window.location.pathname.split("/").filter(Boolean);
+      const routeIndex = segments.findIndex((segment, index) =>
+        segment.toLowerCase() === "xelora" && segments.length - index === 2
+      );
+
+      if (routeIndex >= 0) {
+        const basePath = segments.slice(0, routeIndex).length
+          ? `/${segments.slice(0, routeIndex).join("/")}`
+          : "";
+        const route = segments.slice(routeIndex).join("/");
+        window.location.replace(`${basePath}/?route=${encodeURIComponent(route)}`);
+      } else {
+        document.body.textContent = "This page could not be found. Go back to Xelora’s homepage.";
+      }
+    </script>
+  </body>
+</html>

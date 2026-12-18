@@ -4,7 +4,10 @@
 
 The homepage shows 32 searchable game links. Each card uses a themed icon tile and opens its game in a new tab.
 Game launch routes use `/xelora/<game-slug>`; the Node server serves the homepage for those paths and the page embeds the selected game.
-Static hosts must be configured to rewrite `/xelora/*` requests to `index.html`.
+The included GitHub Actions workflow deploys the static site on pushes to `main` or `master`. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions**. The first deployment is required before the Pages URL becomes available.
+`404.html` restores game routes on GitHub Pages, including project sites hosted below `/<repository-name>/`. The site adjusts its asset and navigation URLs to that project path.
+
+The GitHub Pages workflow publishes only `index.html`, `404.html`, and the two image assets. It does not run the Node server; bug reports continue to use the configured Supabase Edge Function.
 
 ## Bug reports
 

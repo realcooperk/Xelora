@@ -539,6 +539,7 @@
     const siteIcon = document.querySelector("#site-icon");
     const defaultName = "Xelora";
     const pageOpenedAt = performance.now();
+    const siteBasePath = getSiteBasePath();
     const gameGrid = document.querySelector("#game-grid");
     const gameSearch = document.querySelector("#game-search");
     const gameCount = document.querySelector("#game-count");
@@ -595,8 +596,28 @@
       return `https://${host}.github.io/games/${game.path}`;
     }
 
+    function getSiteBasePath() {
+      const segments = window.location.pathname.split("/").filter(Boolean);
+      const routeIndex = segments.findIndex((segment, index) =>
+        segment.toLowerCase() === "xelora" && segments.length - index === 2
+      );
+
+      if (routeIndex >= 0) {
+        return segments.slice(0, routeIndex).length
+          ? `/${segments.slice(0, routeIndex).join("/")}`
+          : "";
+      }
+
+      if (window.location.hostname.endsWith(".github.io") && segments.length) {
+        return `/${segments[0]}`;
+      }
+
+      return "";
+    }
+
     function getAssetUrl(fileName) {
-      return window.location.protocol === "file:" ? fileName : `/${fileName}`;
+      if (window.location.protocol === "file:") return fileName;
+      return `${siteBasePath}/${fileName}`;
     }
 
     function renderGames() {
@@ -612,7 +633,7 @@
         card.className = "game-card";
         card.href = window.location.protocol === "file:"
           ? getGameUrl(game)
-          : `/xelora/${slug}`;
+          : `${siteBasePath}/xelora/${slug}`;
         card.target = "_blank";
         card.rel = "noopener noreferrer";
         card.style.setProperty("--game-color", game.color);
@@ -661,10 +682,12 @@
 
     function renderGameRoute() {
       if (window.location.protocol !== "file:") {
-        brandLink.href = "/";
+        brandLink.href = `${siteBasePath}/`;
+        document.querySelector("#back-to-games").href = `${siteBasePath}/`;
       }
 
-      const match = window.location.pathname.match(/^\/xelora\/([a-z0-9-]+)\/?$/i);
+      const route = window.location.pathname.slice(siteBasePath.length);
+      const match = route.match(/^\/xelora\/([a-z0-9-]+)\/?$/i);
       if (!match) return;
 
       const game = gamesBySlug.get(match[1].toLowerCase());
@@ -677,6 +700,11 @@
       gameFrame.title = `${game.title} game`;
       gameFrame.src = getGameUrl(game);
       originalGameLink.href = getGameUrl(game);
+    }
+
+    const routeFromFallback = new URLSearchParams(window.location.search).get("route");
+    if (routeFromFallback && /^xelora\/[a-z0-9-]+\/?$/i.test(routeFromFallback)) {
+      window.history.replaceState(null, "", `${siteBasePath}/${routeFromFallback}`);
     }
 
     try {
