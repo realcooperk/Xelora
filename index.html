@@ -387,7 +387,7 @@
       <label class="field" for="report-details">What went wrong?
         <textarea id="report-details" name="details" maxlength="2000" placeholder="Describe the issue..." required></textarea>
       </label>
-      <p class="hint">Your report will be sent to the Xelora team. Please don’t include passwords or other sensitive information.</p>
+      <p class="hint">Submitting sends your IP address, browser type, submission date and time, and time on this page to the Xelora team. Please don’t include passwords or other sensitive information.</p>
       <p class="status" id="report-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" data-close>Cancel</button>
@@ -405,6 +405,7 @@
     const classroomIconInput = document.querySelector("#classroom-icon");
     const siteIcon = document.querySelector("#site-icon");
     const defaultName = "Xelora";
+    const pageOpenedAt = performance.now();
 
     function applySettings(settings) {
       const name = settings.name || defaultName;
@@ -487,7 +488,10 @@
             "Content-Type": "application/json",
             "apikey": "sb_publishable_TDmO5K0VagyFrhyobHc1vA_Upt3Z1BB"
           },
-          body: JSON.stringify({ details })
+          body: JSON.stringify({
+            details,
+            timeOnSiteSeconds: Math.floor((performance.now() - pageOpenedAt) / 1000)
+          })
         });
         const result = await response.json();
         if (!response.ok) {

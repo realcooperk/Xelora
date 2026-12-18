@@ -92,6 +92,22 @@ function isRateLimited(ipAddress) {
   return false;
 }
 
+function getBrowserName(userAgent) {
+  if (/Edg\//.test(userAgent)) return "Microsoft Edge";
+  if (/OPR\/|Opera/.test(userAgent)) return "Opera";
+  if (/Firefox\/|FxiOS\//.test(userAgent)) return "Firefox";
+  if (/CriOS\/|Chrome\/|Chromium\//.test(userAgent)) return "Chrome";
+  if (/Safari\//.test(userAgent)) return "Safari";
+  if (/MSIE |Trident\//.test(userAgent)) return "Internet Explorer";
+  return "Unknown";
+}
+
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "Unavailable";
+  const totalSeconds = Math.floor(seconds);
+  return `${Math.floor(totalSeconds / 60)}m ${totalSeconds % 60}s`;
+}
+
 async function handleReport(request, response) {
   const webhookUrl = getWebhookUrl();
   if (!webhookUrl) {
@@ -124,13 +140,19 @@ async function handleReport(request, response) {
     return;
   }
 
-  const ipAddress = request.socket.remoteAddress || "unknown";
+  const ipAddress = request.socket.remoteAddress || "Unavailable";
   if (isRateLimited(ipAddress)) {
     sendJson(response, 429, { error: "Too many reports. Please try again in a few minutes." });
     return;
   }
 
   let discordResponse;
+  const submittedAt = new Date();
+  const browser = getBrowserName(request.headers["user-agent"] || "");
+  const timeOnSite = Number.isFinite(payload.timeOnSiteSeconds)
+    ? formatDuration(payload.timeOnSiteSeconds)
+    : "Unavailable";
+
   try {
     discordResponse = await fetch(webhookUrl, {
       method: "POST",
@@ -141,7 +163,13 @@ async function handleReport(request, response) {
           title: "Xelora bug report",
           description: payload.details.trim(),
           color: 0x9b59f6,
-          timestamp: new Date().toISOString()
+          timestamp: submittedAt.toISOString(),
+          fields: [
+            { name: "IP address", value: ipAddress.slice(0, 100), inline: true },
+            { name: "Browser", value: browser, inline: true },
+            { name: "Time on page", value: timeOnSite, inline: true },
+            { name: "Submitted at (UTC)", value: submittedAt.toISOString() }
+          ]
         }]
       }),
       signal: AbortSignal.timeout(8000)

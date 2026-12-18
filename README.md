@@ -1,6 +1,12 @@
 # Xelora
 
-## Run locally
+## Bug reports
+
+The public report form sends the report text and time on the current page to the `bug-reports` Supabase Edge Function. On submission, the function adds a best-effort client IP from the proxy headers, identifies the browser from the request's user-agent, and adds the server-side UTC submission time. The form discloses these details before submission.
+
+The function source is in `supabase/functions/bug-reports/index.ts`. After changing it, update and redeploy the function in the Supabase Dashboard. Keep `DISCORD_WEBHOOK_URL` in the function's Supabase Secrets; never put the Discord webhook URL in browser code.
+
+## Run the Node server locally
 
 Use Node.js 18.18 or newer. Set `DISCORD_WEBHOOK_URL` in the server environment, then run:
 
