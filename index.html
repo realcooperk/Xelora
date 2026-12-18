@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <title>Xelora</title>
+  <link id="site-icon" rel="icon" type="image/png" href="xelora1.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090711;
+      color: #f7f5ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #a7a1b7;
+      --purple: #a45bff;
+      --line: rgba(255, 255, 255, .1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(116, 46, 209, .2), transparent 42%),
+        radial-gradient(ellipse at 90% 5%, rgba(50, 79, 181, .12), transparent 30%),
+        #090711;
+    }
+
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .page {
+      width: min(1120px, calc(100% - 48px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -.04em;
+      text-decoration: none;
+    }
+
+    .brand img { width: 38px; height: 38px; object-fit: contain; }
+
+    .settings-button, .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .045);
+      color: #f2effa;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .settings-button:hover, .secondary-button:hover {
+      background: rgba(255, 255, 255, .09);
+      border-color: rgba(255, 255, 255, .2);
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #c49aff;
+      outline-offset: 3px;
+    }
+
+    .settings-button svg { width: 17px; height: 17px; }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 68px 0 78px;
+    }
+
+    .hero {
+      width: min(100%, 720px);
+      text-align: center;
+      animation: rise-in .7s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(183, 132, 255, .24);
+      border-radius: 999px;
+      background: rgba(132, 67, 206, .1);
+      color: #d3b5ff;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #bd83ff;
+      box-shadow: 0 0 12px #a45bff;
+      content: "";
+    }
+
+    h1 {
+      margin: 25px 0 15px;
+      font-size: clamp(48px, 9vw, 82px);
+      line-height: .98;
+      letter-spacing: -.075em;
+    }
+
+    h1 span {
+      background: linear-gradient(105deg, #fff 20%, #d2a7ff 64%, #9a6cff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .intro {
+      max-width: 490px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .empty-card {
+      width: min(100%, 510px);
+      min-height: 142px;
+      margin: 34px auto 24px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 17px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+      text-align: left;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(184, 137, 255, .2);
+      border-radius: 15px;
+      background: rgba(152, 86, 255, .12);
+      color: #c99eff;
+      font-size: 21px;
+    }
+
+    .empty-card h2 { margin: 0 0 6px; font-size: 15px; }
+    .empty-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .primary-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 13px;
+      background: linear-gradient(110deg, #8c42e8, #6735c7);
+      box-shadow: 0 8px 26px rgba(114, 55, 205, .25);
+      color: white;
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .primary-button:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .primary-button svg { width: 18px; height: 18px; }
+    .secondary-button { min-height: 48px; padding: 0 18px; font-size: 14px; }
+    .secondary-button svg { width: 17px; height: 17px; }
+
+    footer {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid var(--line);
+      color: #827c91;
+      font-size: 12px;
+    }
+
+    footer a { color: #b7a3d8; text-decoration: none; }
+    footer a:hover { color: #dfc7ff; }
+
+    dialog {
+      width: min(440px, calc(100% - 32px));
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 20px;
+      background: #15111f;
+      color: #f7f5ff;
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .6);
+    }
+
+    dialog::backdrop { background: rgba(4, 3, 9, .74); backdrop-filter: blur(5px); }
+    .dialog-content { padding: 24px; }
+    .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .dialog-heading h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.03em; }
+    .dialog-heading p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .close-button {
+      width: 34px; height: 34px; flex: 0 0 34px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: rgba(255,255,255,.04); color: #d9d3e6; cursor: pointer;
+    }
+
+    .field { display: block; margin-top: 22px; color: #e8e3f0; font-size: 13px; font-weight: 600; }
+    .field input, .field textarea {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 13px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 11px;
+      background: rgba(0,0,0,.2);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .field textarea { min-height: 130px; resize: vertical; }
+    .hint { margin: 7px 0 0; color: #958da3; font-size: 12px; line-height: 1.5; }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-top: 19px;
+      color: #e8e3f0;
+      font-size: 13px;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .check-row input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: #9c59ed; }
+    .check-row small { display: block; margin-top: 3px; color: #958da3; font-size: 12px; }
+
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+    .dialog-actions button { min-height: 40px; padding: 0 14px; font-size: 13px; }
+    .dialog-actions .primary-button { min-height: 40px; }
+    .status { min-height: 18px; margin: 12px 0 0; color: #cbb0ff; font-size: 12px; }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 32px, 1120px); }
+      header { height: 76px; }
+      main { padding: 50px 0 56px; }
+      .empty-card { padding: 18px; }
+      footer { min-height: 70px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="./" aria-label="Home">
+        <img src="xelora1.png" alt="">
+        <span id="brand-name">Xelora</span>
+      </a>
+      <button class="settings-button" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
+          <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/>
+        </svg>
+        Settings
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="headline">
+        <div class="eyebrow">Your next favorite corner of the web</div>
+        <h1 id="headline">Welcome to <span id="headline-name">Xelora</span></h1>
+        <p class="intro">A little space to hang out, connect, and see what’s next. The game shelf is empty for now—but the community is open.</p>
+
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <div>
+            <h2>No games just yet</h2>
+            <p>We’re getting things ready. In the meantime, come say hello and help shape what <span id="card-name">Xelora</span> becomes.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a class="primary-button" href="https://discord.gg/h82yKXEkhh" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19.7 5.2A18.8 18.8 0 0 0 15 3.7l-.6 1.2a17.4 17.4 0 0 0-4.8 0L9 3.7a18.7 18.7 0 0 0-4.7 1.5C1.3 9.6.5 13.9.9 18.1a19 19 0 0 0 5.8 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.6 13.6 0 0 0 11 0l.5.4c-.6.4-1.2.7-1.9.9l1.2 2a19 19 0 0 0 5.8-2.9c.5-4.9-.8-9.2-3.4-12.9ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/>
+            </svg>
+            Join our Discord
+          </a>
+          <button class="secondary-button" id="open-report" type="button" aria-haspopup="dialog" aria-controls="report-dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M12 9v4m0 3h.01M10.3 4.8 2.9 17.6A1.6 1.6 0 0 0 4.3 20h15.4a1.6 1.6 0 0 0 1.4-2.4L13.7 4.8a1.9 1.9 0 0 0-3.4 0Z"/>
+            </svg>
+            Report a bug
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Made for the curious.</span>
+      <a href="https://discord.gg/h82yKXEkhh" target="_blank" rel="noopener noreferrer">Community &amp; support ↗</a>
+    </footer>
+  </div>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form class="dialog-content" id="settings-form">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="settings-title">Site settings</h2>
+          <p>Personalize how this site appears in your browser.</p>
+        </div>
+        <button class="close-button" type="button" data-close aria-label="Close settings">✕</button>
+      </div>
+      <label class="field" for="site-name">Website name
+        <input id="site-name" name="siteName" type="text" maxlength="40" value="Xelora" required>
+      </label>
+      <label class="check-row" for="classroom-icon">
+        <input id="classroom-icon" name="classroomIcon" type="checkbox">
+        <span>Use the Google Classroom tab icon<small>Only changes this site’s tab icon and saved browser preference.</small></span>
+      </label>
+      <p class="status" id="settings-status" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close>Cancel</button>
+        <button class="primary-button" type="submit">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <form class="dialog-content" id="report-form">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="report-title">Report a bug</h2>
+          <p>Tell us what happened and we’ll send it to the Xelora team.</p>
+        </div>
+        <button class="close-button" type="button" data-close aria-label="Close report form">✕</button>
+      </div>
+      <label class="field" for="report-details">What went wrong?
+        <textarea id="report-details" name="details" maxlength="2000" placeholder="Describe the issue..." required></textarea>
+      </label>
+      <p class="hint">Your report will be sent to the Xelora team. Please don’t include passwords or other sensitive information.</p>
+      <p class="status" id="report-status" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close>Cancel</button>
+        <button class="primary-button" type="submit">Send report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const settingsDialog = document.querySelector("#settings-dialog");
+    const reportDialog = document.querySelector("#report-dialog");
+    const settingsForm = document.querySelector("#settings-form");
+    const reportForm = document.querySelector("#report-form");
+    const siteNameInput = document.querySelector("#site-name");
+    const classroomIconInput = document.querySelector("#classroom-icon");
+    const siteIcon = document.querySelector("#site-icon");
+    const defaultName = "Xelora";
+
+    function applySettings(settings) {
+      const name = settings.name || defaultName;
+      document.title = name;
+      document.querySelector("#brand-name").textContent = name;
+      document.querySelector("#headline-name").textContent = name;
+      document.querySelector("#card-name").textContent = name;
+      siteNameInput.value = name;
+      classroomIconInput.checked = Boolean(settings.classroomIcon);
+      siteIcon.href = settings.classroomIcon ? "google-classroom-icon.png" : "xelora1.png";
+    }
+
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem("xelora-settings") || "{}");
+      applySettings(savedSettings && typeof savedSettings === "object" ? savedSettings : {});
+    } catch (error) {
+      console.error("Could not load saved site settings.", error);
+      applySettings({});
+    }
+
+    document.querySelector("#open-settings").addEventListener("click", () => {
+      document.querySelector("#settings-status").textContent = "";
+      settingsDialog.showModal();
+    });
+
+    document.querySelector("#open-report").addEventListener("click", () => {
+      document.querySelector("#report-status").textContent = "";
+      reportDialog.showModal();
+    });
+
+    document.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => button.closest("dialog").close());
+    });
+
+    [settingsDialog, reportDialog].forEach((dialog) => {
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+
+    settingsForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const settings = {
+        name: siteNameInput.value.trim(),
+        classroomIcon: classroomIconInput.checked
+      };
+
+      if (!settings.name) {
+        siteNameInput.setCustomValidity("Enter a website name.");
+        siteNameInput.reportValidity();
+        return;
+      }
+
+      try {
+        localStorage.setItem("xelora-settings", JSON.stringify(settings));
+        siteNameInput.setCustomValidity("");
+        applySettings(settings);
+        document.querySelector("#settings-status").textContent = "Settings saved in this browser.";
+        window.setTimeout(() => settingsDialog.close(), 550);
+      } catch (error) {
+        console.error("Could not save site settings.", error);
+        document.querySelector("#settings-status").textContent = "Settings could not be saved in this browser.";
+      }
+    });
+
+    reportForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const details = document.querySelector("#report-details").value.trim();
+      if (!details) return;
+
+      const submitButton = reportForm.querySelector('button[type="submit"]');
+      const status = document.querySelector("#report-status");
+      submitButton.disabled = true;
+      status.textContent = "Sending report…";
+
+      try {
+        const response = await fetch("https://otiuevaefncnbmpmdzbe.supabase.co/functions/v1/bug-reports", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_TDmO5K0VagyFrhyobHc1vA_Upt3Z1BB"
+          },
+          body: JSON.stringify({ details })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          status.textContent = result.error || "The report could not be sent.";
+          return;
+        }
+
+        reportForm.reset();
+        status.textContent = "Report sent. Thanks for helping improve Xelora!";
+      } catch (error) {
+        console.error("Could not send the bug report.", error);
+        status.textContent = "Could not reach the report server. Please try again later.";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
