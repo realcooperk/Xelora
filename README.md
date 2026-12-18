@@ -3,6 +3,8 @@
 ## Game catalog
 
 The homepage shows 32 searchable game links. Each card uses a themed icon tile and opens its game in a new tab.
+Game launch routes use `/xelora/<game-slug>`; the Node server serves the homepage for those paths and the page embeds the selected game.
+Static hosts must be configured to rewrite `/xelora/*` requests to `index.html`.
 
 ## Bug reports
 

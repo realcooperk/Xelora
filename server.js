@@ -208,7 +208,14 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  const publicFile = publicFiles.get(pathname);
+  const gameRoute = /^\/xelora\/[a-z0-9-]+\/?$/i.test(pathname);
+  const routeAssetPath = pathname.startsWith("/xelora/")
+    ? pathname.slice("/xelora".length)
+    : pathname;
+  const publicFile =
+    publicFiles.get(pathname) ||
+    publicFiles.get(routeAssetPath) ||
+    (gameRoute ? publicFiles.get("/index.html") : undefined);
   if (!publicFile || (request.method !== "GET" && request.method !== "HEAD")) {
     response.writeHead(404);
     response.end("Not found");

@@ -286,6 +286,38 @@
     .game-arrow { color: #a89bbd; font-size: 14px; }
     .no-games { padding: 28px 0; color: var(--muted); text-align: center; }
 
+    .game-view[hidden] { display: none; }
+    .game-view { width: min(100%, 1120px); margin: 0 auto; }
+
+    .game-view-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .game-view-toolbar a {
+      color: #c9a7ff;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .game-view-toolbar a:hover { color: #ead9ff; }
+    .game-view-title { font-size: 16px; font-weight: 700; }
+
+    .game-frame {
+      display: block;
+      width: 100%;
+      height: min(72vh, 820px);
+      min-height: 480px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #05040a;
+    }
+
+    .game-note { margin: 10px 0 0; color: #8f879e; font-size: 12px; }
+
     footer {
       min-height: 64px;
       display: flex;
@@ -374,6 +406,8 @@
       .game-mark { font-size: 48px; }
       .game-info { padding-top: 9px; }
       .game-title { font-size: 12px; }
+      .game-view-toolbar { flex-wrap: wrap; }
+      .game-frame { height: 68vh; min-height: 380px; }
       footer { min-height: 70px; font-size: 11px; }
     }
 
@@ -399,6 +433,16 @@
     </header>
 
     <main>
+      <section class="game-view" id="game-view" aria-label="Game player" hidden>
+        <div class="game-view-toolbar">
+          <a id="back-to-games" href="/">← All games</a>
+          <span class="game-view-title" id="game-view-title"></span>
+          <a id="original-game-link" href="#" target="_blank" rel="noopener noreferrer">Open game site ↗</a>
+        </div>
+        <iframe class="game-frame" id="game-frame" title="Game player" allow="autoplay; fullscreen; gamepad" referrerpolicy="no-referrer"></iframe>
+        <p class="game-note">The game is hosted by its original site. If it does not load here, use “Open game site.”</p>
+      </section>
+
       <section class="hero" aria-labelledby="headline">
         <div class="eyebrow">Your next favorite corner of the web</div>
         <h1 id="headline">Welcome to <span id="headline-name">Xelora</span></h1>
@@ -454,7 +498,7 @@
       </label>
       <label class="check-row" for="classroom-icon">
         <input id="classroom-icon" name="classroomIcon" type="checkbox">
-        <span>Use the Google Classroom tab icon<small>Only changes this site’s tab icon and saved browser preference.</small></span>
+        <span>Use Google Classroom tab branding<small>Sets the tab title to Google Classroom and switches its icon.</small></span>
       </label>
       <p class="status" id="settings-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
@@ -499,6 +543,14 @@
     const gameSearch = document.querySelector("#game-search");
     const gameCount = document.querySelector("#game-count");
     const noGames = document.querySelector("#no-games");
+    const gameView = document.querySelector("#game-view");
+    const gameFrame = document.querySelector("#game-frame");
+    const gameViewTitle = document.querySelector("#game-view-title");
+    const originalGameLink = document.querySelector("#original-game-link");
+    const hero = document.querySelector(".hero");
+    const gamesSection = document.querySelector(".games-section");
+    const brandLink = document.querySelector(".brand");
+    const brandImage = brandLink.querySelector("img");
     const games = [
       { title: "Basketball Stars", path: "basketball-stars", mark: "🏀", color: "#ef8b45" },
       { title: "Bit Planes", path: "bit-planes", mark: "✈️", color: "#55bfe9" },
@@ -533,6 +585,19 @@
       { title: "Missiles", path: "missiles", mark: "🚀", color: "#e45b6d", host: "nintendoboi222" },
       { title: "Craft Mine", path: "craft-mine", mark: "⛏️", color: "#d29a59", host: "nintendoboi222" }
     ];
+    const gamesBySlug = new Map(games.map((game) => [
+      game.path.split("/")[0].toLowerCase(),
+      game
+    ]));
+
+    function getGameUrl(game) {
+      const host = game.host || "nintendoboi22";
+      return `https://${host}.github.io/games/${game.path}`;
+    }
+
+    function getAssetUrl(fileName) {
+      return window.location.protocol === "file:" ? fileName : `/${fileName}`;
+    }
 
     function renderGames() {
       const query = gameSearch.value.trim().toLowerCase();
@@ -542,10 +607,12 @@
       gameGrid.replaceChildren();
 
       filteredGames.forEach((game) => {
-        const host = game.host || "nintendoboi22";
+        const slug = game.path.split("/")[0].toLowerCase();
         const card = document.createElement("a");
         card.className = "game-card";
-        card.href = `https://${host}.github.io/games/${game.path}`;
+        card.href = window.location.protocol === "file:"
+          ? getGameUrl(game)
+          : `/xelora/${slug}`;
         card.target = "_blank";
         card.rel = "noopener noreferrer";
         card.style.setProperty("--game-color", game.color);
@@ -580,13 +647,36 @@
     }
 
     function applySettings(settings) {
-      const name = settings.name || defaultName;
+      const name = settings.classroomIcon
+        ? "Google Classroom"
+        : settings.name || defaultName;
       document.title = name;
       document.querySelector("#brand-name").textContent = name;
       document.querySelector("#headline-name").textContent = name;
       siteNameInput.value = name;
       classroomIconInput.checked = Boolean(settings.classroomIcon);
-      siteIcon.href = settings.classroomIcon ? "google-classroom-icon.png" : "xelora1.png";
+      brandImage.src = getAssetUrl("xelora1.png");
+      siteIcon.href = getAssetUrl(settings.classroomIcon ? "google-classroom-icon.png" : "xelora1.png");
+    }
+
+    function renderGameRoute() {
+      if (window.location.protocol !== "file:") {
+        brandLink.href = "/";
+      }
+
+      const match = window.location.pathname.match(/^\/xelora\/([a-z0-9-]+)\/?$/i);
+      if (!match) return;
+
+      const game = gamesBySlug.get(match[1].toLowerCase());
+      if (!game) return;
+
+      hero.hidden = true;
+      gamesSection.hidden = true;
+      gameView.hidden = false;
+      gameViewTitle.textContent = game.title;
+      gameFrame.title = `${game.title} game`;
+      gameFrame.src = getGameUrl(game);
+      originalGameLink.href = getGameUrl(game);
     }
 
     try {
@@ -598,6 +688,7 @@
     }
 
     renderGames();
+    renderGameRoute();
     gameSearch.addEventListener("input", renderGames);
 
     document.querySelector("#open-settings").addEventListener("click", () => {
@@ -623,7 +714,7 @@
     settingsForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const settings = {
-        name: siteNameInput.value.trim(),
+        name: classroomIconInput.checked ? "Google Classroom" : siteNameInput.value.trim(),
         classroomIcon: classroomIconInput.checked
       };
 
@@ -633,15 +724,16 @@
         return;
       }
 
+      siteNameInput.setCustomValidity("");
+      applySettings(settings);
+
       try {
         localStorage.setItem("xelora-settings", JSON.stringify(settings));
-        siteNameInput.setCustomValidity("");
-        applySettings(settings);
         document.querySelector("#settings-status").textContent = "Settings saved in this browser.";
         window.setTimeout(() => settingsDialog.close(), 550);
       } catch (error) {
         console.error("Could not save site settings.", error);
-        document.querySelector("#settings-status").textContent = "Settings could not be saved in this browser.";
+        document.querySelector("#settings-status").textContent = "Applied in this tab, but could not be saved for future visits.";
       }
     });
 
