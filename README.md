@@ -11,7 +11,7 @@ The GitHub Pages workflow publishes `index.html`, `config.js`, `404.html`, and t
 
 ## Site configuration
 
-Edit `config.js` to change the site name/version, Discord invite, report endpoint and publishable key, logos, default game host, or game catalog. The site version is included with submitted bug reports but is not shown on the page. Never put a Discord webhook URL or other secret in this public file.
+Edit `config.js` to change the site name/version, Discord invite, report endpoint and publishable key, logos, default game host, or game catalog. Branding is fixed to Xelora or the configured Classroom title. The site version is included with submitted bug reports but is not shown on the page. When changing the version, also update `DEFAULT_SITE_VERSION` in the Edge Function and the fallback in `server.js`. Never put a Discord webhook URL or other secret in this public file.
 
 ## Bug reports
 

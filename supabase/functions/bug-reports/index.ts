@@ -3,6 +3,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
+const DEFAULT_SITE_VERSION = "1.0.3";
 
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -80,10 +81,12 @@ Deno.serve(async (request: Request) => {
     typeof requestedDuration === "number" && Number.isFinite(requestedDuration)
       ? requestedDuration
       : null;
+  const requestedSiteVersion =
+    typeof payload.siteVersion === "string" ? payload.siteVersion.trim() : "";
   const siteVersion =
-    typeof payload.siteVersion === "string" && payload.siteVersion.trim()
-      ? payload.siteVersion.trim().slice(0, 80)
-      : "Unknown";
+    requestedSiteVersion && requestedSiteVersion.toLowerCase() !== "unknown"
+      ? requestedSiteVersion.slice(0, 80)
+      : DEFAULT_SITE_VERSION;
   const submittedAt = new Date();
 
   try {

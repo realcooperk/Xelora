@@ -538,12 +538,9 @@
         </div>
         <button class="close-button" type="button" data-close aria-label="Close settings">✕</button>
       </div>
-      <label class="field" for="site-name">Website name
-        <input id="site-name" name="siteName" type="text" maxlength="40" value="Xelora" required>
-      </label>
       <label class="check-row" for="classroom-icon">
         <input id="classroom-icon" name="classroomIcon" type="checkbox">
-        <span>Use <span id="classroom-name-label">Google Classroom</span> tab branding<small>Sets the tab title to <span id="classroom-name-help">Google Classroom</span> and switches its icon.</small></span>
+        <span>Use <span id="classroom-name-label">Home - Classroom</span> tab branding<small>Sets the tab title to <span id="classroom-name-help">Home - Classroom</span> and switches its icon.</small></span>
       </label>
       <p class="status" id="settings-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
@@ -583,7 +580,6 @@
     const reportDialog = document.querySelector("#report-dialog");
     const settingsForm = document.querySelector("#settings-form");
     const reportForm = document.querySelector("#report-form");
-    const siteNameInput = document.querySelector("#site-name");
     const classroomIconInput = document.querySelector("#classroom-icon");
     const siteIcon = document.querySelector("#site-icon");
     const defaultName = config.siteName;
@@ -685,16 +681,16 @@
     }
 
     function applySettings(settings) {
-      const name = settings.classroomIcon
+      const classroomBranding = Boolean(settings.classroomIcon);
+      const name = classroomBranding
         ? config.classroomName
-        : settings.name || defaultName;
+        : defaultName;
       document.title = name;
       document.querySelector("#brand-name").textContent = name;
       document.querySelector("#headline-name").textContent = name;
-      siteNameInput.value = name;
-      classroomIconInput.checked = Boolean(settings.classroomIcon);
+      classroomIconInput.checked = classroomBranding;
       brandImage.src = getAssetUrl(config.siteIcon);
-      siteIcon.href = getAssetUrl(settings.classroomIcon ? config.classroomIcon : config.siteIcon);
+      siteIcon.href = getAssetUrl(classroomBranding ? config.classroomIcon : config.siteIcon);
     }
 
     function renderGameRoute() {
@@ -797,17 +793,9 @@
     settingsForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const settings = {
-        name: classroomIconInput.checked ? config.classroomName : siteNameInput.value.trim(),
         classroomIcon: classroomIconInput.checked
       };
 
-      if (!settings.name) {
-        siteNameInput.setCustomValidity("Enter a website name.");
-        siteNameInput.reportValidity();
-        return;
-      }
-
-      siteNameInput.setCustomValidity("");
       applySettings(settings);
 
       try {

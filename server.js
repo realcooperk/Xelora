@@ -153,9 +153,12 @@ async function handleReport(request, response) {
   const timeOnSite = Number.isFinite(payload.timeOnSiteSeconds)
     ? formatDuration(payload.timeOnSiteSeconds)
     : "Unavailable";
-  const siteVersion = typeof payload.siteVersion === "string" && payload.siteVersion.trim()
-    ? payload.siteVersion.trim().slice(0, 80)
-    : "Unknown";
+  const requestedSiteVersion = typeof payload.siteVersion === "string"
+    ? payload.siteVersion.trim()
+    : "";
+  const siteVersion = requestedSiteVersion && requestedSiteVersion.toLowerCase() !== "unknown"
+    ? requestedSiteVersion.slice(0, 80)
+    : "1.0.3";
 
   try {
     discordResponse = await fetch(webhookUrl, {
