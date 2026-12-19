@@ -61,7 +61,17 @@
       text-decoration: none;
     }
 
-    .brand img { width: 38px; height: 38px; object-fit: contain; }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      transition: transform .2s ease, filter .2s ease;
+    }
+
+    .brand:hover img {
+      transform: scale(1.08) rotate(-4deg);
+      filter: drop-shadow(0 0 10px rgba(164, 91, 255, .55));
+    }
 
     .header-actions { display: flex; align-items: center; gap: 10px; }
 
@@ -77,13 +87,18 @@
       background: rgba(255, 255, 255, .045);
       color: #f2effa;
       cursor: pointer;
+      text-decoration: none;
       transition: background .18s ease, border-color .18s ease, transform .18s ease;
     }
 
     .settings-button:hover, .secondary-button:hover {
+      transform: translateY(-2px);
       background: rgba(255, 255, 255, .09);
       border-color: rgba(255, 255, 255, .2);
     }
+
+    .settings-button:active, .secondary-button:active { transform: translateY(0); }
+    #blank-tab-link[hidden] { display: none; }
 
     button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 2px solid #c49aff;
@@ -91,6 +106,19 @@
     }
 
     .settings-button svg { width: 17px; height: 17px; }
+
+    .settings-version {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .settings-version strong { color: #f2effa; font-weight: 600; }
 
     main {
       flex: 1;
@@ -217,6 +245,10 @@
     }
 
     .game-search::placeholder { color: #817a90; }
+    .game-search:focus {
+      border-color: rgba(196, 154, 255, .65);
+      box-shadow: 0 0 0 4px rgba(164, 91, 255, .12);
+    }
     .game-count { margin: 0 0 18px; color: #91899f; font-size: 12px; }
 
     .game-grid {
@@ -240,6 +272,11 @@
       transform: translateY(-4px);
       border-color: color-mix(in srgb, var(--game-color) 55%, transparent);
       background: rgba(255, 255, 255, .075);
+    }
+
+    .game-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--game-color);
     }
 
     .game-art {
@@ -275,6 +312,7 @@
     }
 
     .game-card:hover .game-mark { transform: scale(1.12) rotate(-5deg); }
+    .game-card:hover .game-art { filter: brightness(1.12); }
 
     .game-info {
       display: flex;
@@ -435,7 +473,7 @@
       </a>
       <div class="header-actions">
         <a class="settings-button" id="browse-games-link" href="/games" target="_blank" rel="noopener noreferrer">Games</a>
-        <a class="settings-button" href="chrome://newtab" target="_blank" rel="noopener noreferrer" aria-label="Open a blank tab">Blank tab</a>
+        <a class="settings-button" id="blank-tab-link" href="about:blank" target="_blank" rel="noopener noreferrer" aria-label="Open a blank tab">Blank tab</a>
         <button class="settings-button" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
@@ -510,6 +548,11 @@
         <input id="classroom-icon" name="classroomIcon" type="checkbox">
         <span>Use <span id="classroom-name-label">Home - Classroom</span> tab branding<small>Sets the tab title to <span id="classroom-name-help">Home - Classroom</span> and switches its icon.</small></span>
       </label>
+      <label class="check-row" for="show-blank-tab">
+        <input id="show-blank-tab" name="showBlankTab" type="checkbox">
+        <span>Show Blank tab button<small>Controls whether the Blank tab link appears in the header.</small></span>
+      </label>
+      <p class="settings-version"><span>Site version</span><strong id="site-version"></strong></p>
       <p class="status" id="settings-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" data-close>Cancel</button>
@@ -549,6 +592,8 @@
     const settingsForm = document.querySelector("#settings-form");
     const reportForm = document.querySelector("#report-form");
     const classroomIconInput = document.querySelector("#classroom-icon");
+    const showBlankTabInput = document.querySelector("#show-blank-tab");
+    const blankTabLink = document.querySelector("#blank-tab-link");
     const siteIcon = document.querySelector("#site-icon");
     const defaultName = config.siteName;
     const pageOpenedAt = performance.now();
@@ -650,13 +695,16 @@
 
     function applySettings(settings) {
       const classroomBranding = Boolean(settings.classroomIcon);
+      const showBlankTab = typeof settings.showBlankTab === "boolean"
+        ? settings.showBlankTab
+        : config.showBlankTabByDefault;
       const name = classroomBranding
         ? config.classroomName
         : defaultName;
       document.title = name;
-      document.querySelector("#brand-name").textContent = name;
-      document.querySelector("#headline-name").textContent = name;
       classroomIconInput.checked = classroomBranding;
+      showBlankTabInput.checked = showBlankTab;
+      blankTabLink.hidden = !showBlankTab;
       brandImage.src = getAssetUrl(config.siteIcon);
       siteIcon.href = getAssetUrl(classroomBranding ? config.classroomIcon : config.siteIcon);
     }
@@ -725,6 +773,7 @@
     document.querySelector("#discord-footer").href = config.discordInviteUrl;
     document.querySelector("#classroom-name-label").textContent = config.classroomName;
     document.querySelector("#classroom-name-help").textContent = config.classroomName;
+    document.querySelector("#site-version").textContent = config.siteVersion;
 
     try {
       const savedSettings = JSON.parse(localStorage.getItem("xelora-settings") || "{}");
@@ -761,7 +810,8 @@
     settingsForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const settings = {
-        classroomIcon: classroomIconInput.checked
+        classroomIcon: classroomIconInput.checked,
+        showBlankTab: showBlankTabInput.checked
       };
 
       applySettings(settings);

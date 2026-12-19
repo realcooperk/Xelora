@@ -1,7 +1,8 @@
 window.XELORA_CONFIG = Object.freeze({
   siteName: "Xelora",
-  siteVersion: "1.0.4.1",
+  siteVersion: "1.0.5.0",
   classroomName: "Home - Classroom",
+  showBlankTabByDefault: true,
   discordInviteUrl: "https://discord.gg/h82yKXEkhh",
   defaultGameHost: "nintendoboi22",
   siteIcon: "xelora1.png",
