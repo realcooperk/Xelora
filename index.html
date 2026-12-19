@@ -64,33 +64,6 @@
     .brand img { width: 38px; height: 38px; object-fit: contain; }
 
     .header-actions { display: flex; align-items: center; gap: 10px; }
-    .nav-dropdown { position: relative; }
-    .nav-dropdown summary { list-style: none; user-select: none; }
-    .nav-dropdown summary::-webkit-details-marker { display: none; }
-
-    .nav-dropdown-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      z-index: 5;
-      min-width: 190px;
-      padding: 6px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #15111f;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
-    }
-
-    .nav-dropdown-menu a {
-      display: block;
-      padding: 10px 12px;
-      border-radius: 8px;
-      color: #f2effa;
-      font-size: 13px;
-      text-decoration: none;
-    }
-
-    .nav-dropdown-menu a:hover { background: rgba(255, 255, 255, .08); }
 
     .settings-button, .secondary-button {
       display: inline-flex;
@@ -461,12 +434,7 @@
         <span id="brand-name">Xelora</span>
       </a>
       <div class="header-actions">
-        <details class="nav-dropdown">
-          <summary class="settings-button">Games <span aria-hidden="true">⌄</span></summary>
-          <div class="nav-dropdown-menu">
-            <a id="browse-games-link" href="/games" target="_blank" rel="noopener noreferrer">Open game library ↗</a>
-          </div>
-        </details>
+        <a class="settings-button" id="browse-games-link" href="/games" target="_blank" rel="noopener noreferrer">Games</a>
         <a class="settings-button" href="about:blank" target="_blank" rel="noopener noreferrer" aria-label="Open a blank tab">Blank tab</a>
         <button class="settings-button" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
