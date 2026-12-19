@@ -63,6 +63,35 @@
 
     .brand img { width: 38px; height: 38px; object-fit: contain; }
 
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-dropdown { position: relative; }
+    .nav-dropdown summary { list-style: none; user-select: none; }
+    .nav-dropdown summary::-webkit-details-marker { display: none; }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 5;
+      min-width: 190px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #15111f;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+    }
+
+    .nav-dropdown-menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #f2effa;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .nav-dropdown-menu a:hover { background: rgba(255, 255, 255, .08); }
+
     .settings-button, .secondary-button {
       display: inline-flex;
       align-items: center;
@@ -431,13 +460,22 @@
         <img src="xelora1.png" alt="">
         <span id="brand-name">Xelora</span>
       </a>
-      <button class="settings-button" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
+      <div class="header-actions">
+        <details class="nav-dropdown">
+          <summary class="settings-button">Games <span aria-hidden="true">⌄</span></summary>
+          <div class="nav-dropdown-menu">
+            <a id="browse-games-link" href="/games" target="_blank" rel="noopener noreferrer">Open game library ↗</a>
+          </div>
+        </details>
+        <a class="settings-button" href="about:blank" target="_blank" rel="noopener noreferrer" aria-label="Open a blank tab">Blank tab</a>
+        <button class="settings-button" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
           <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/>
         </svg>
-        Settings
-      </button>
+          Settings
+        </button>
+      </div>
     </header>
 
     <main>
@@ -445,11 +483,10 @@
         <div class="game-view-toolbar">
           <a id="back-to-games" href="/">← All games</a>
           <span class="game-view-title" id="game-view-title"></span>
-          <a id="original-game-link" href="#" target="_blank" rel="noopener noreferrer">Open game site ↗</a>
           <button class="secondary-button" id="toggle-game-fullscreen" type="button">Fullscreen</button>
         </div>
         <iframe class="game-frame" id="game-frame" title="Game player" allow="autoplay; fullscreen; gamepad" referrerpolicy="no-referrer"></iframe>
-        <p class="game-note">The game is hosted by its original site. If it does not load here, use “Open game site.”</p>
+        <p class="game-note" id="game-note" role="status" aria-live="polite" hidden></p>
       </section>
 
       <section class="hero" aria-labelledby="headline">
@@ -458,7 +495,7 @@
         <p class="intro">Pick a game from the collection and jump straight in. Search for a favorite or browse what’s new.</p>
 
         <div class="actions">
-          <a class="primary-button" href="https://discord.gg/h82yKXEkhh" target="_blank" rel="noopener noreferrer">
+          <a class="primary-button" id="discord-join" href="#" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M19.7 5.2A18.8 18.8 0 0 0 15 3.7l-.6 1.2a17.4 17.4 0 0 0-4.8 0L9 3.7a18.7 18.7 0 0 0-4.7 1.5C1.3 9.6.5 13.9.9 18.1a19 19 0 0 0 5.8 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.6 13.6 0 0 0 11 0l.5.4c-.6.4-1.2.7-1.9.9l1.2 2a19 19 0 0 0 5.8-2.9c.5-4.9-.8-9.2-3.4-12.9ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/>
             </svg>
@@ -473,7 +510,7 @@
         </div>
       </section>
 
-      <section class="games-section" aria-labelledby="games-title">
+      <section class="games-section" aria-labelledby="games-title" hidden>
         <div class="games-heading">
           <div>
             <p class="section-kicker">The collection</p>
@@ -488,8 +525,7 @@
     </main>
 
     <footer>
-      <span>Made for the curious.</span>
-      <a href="https://discord.gg/h82yKXEkhh" target="_blank" rel="noopener noreferrer">Community &amp; support ↗</a>
+      <a id="discord-footer" href="#" target="_blank" rel="noopener noreferrer">Community &amp; support ↗</a>
     </footer>
   </div>
 
@@ -507,7 +543,7 @@
       </label>
       <label class="check-row" for="classroom-icon">
         <input id="classroom-icon" name="classroomIcon" type="checkbox">
-        <span>Use Google Classroom tab branding<small>Sets the tab title to Google Classroom and switches its icon.</small></span>
+        <span>Use <span id="classroom-name-label">Google Classroom</span> tab branding<small>Sets the tab title to <span id="classroom-name-help">Google Classroom</span> and switches its icon.</small></span>
       </label>
       <p class="status" id="settings-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
@@ -538,7 +574,11 @@
     </form>
   </dialog>
 
+  <script src="config.js"></script>
   <script>
+    const config = window.XELORA_CONFIG;
+    if (!config) throw new Error("Could not load config.js.");
+
     const settingsDialog = document.querySelector("#settings-dialog");
     const reportDialog = document.querySelector("#report-dialog");
     const settingsForm = document.querySelector("#settings-form");
@@ -546,7 +586,7 @@
     const siteNameInput = document.querySelector("#site-name");
     const classroomIconInput = document.querySelector("#classroom-icon");
     const siteIcon = document.querySelector("#site-icon");
-    const defaultName = "Xelora";
+    const defaultName = config.siteName;
     const pageOpenedAt = performance.now();
     const siteBasePath = getSiteBasePath();
     const gameGrid = document.querySelector("#game-grid");
@@ -556,61 +596,27 @@
     const gameView = document.querySelector("#game-view");
     const gameFrame = document.querySelector("#game-frame");
     const fullscreenButton = document.querySelector("#toggle-game-fullscreen");
-    const gameNote = document.querySelector(".game-note");
+    const gameNote = document.querySelector("#game-note");
     const gameViewTitle = document.querySelector("#game-view-title");
-    const originalGameLink = document.querySelector("#original-game-link");
     const hero = document.querySelector(".hero");
     const gamesSection = document.querySelector(".games-section");
     const brandLink = document.querySelector(".brand");
     const brandImage = brandLink.querySelector("img");
-    const games = [
-      { title: "Basketball Stars", path: "basketball-stars", mark: "🏀", color: "#ef8b45" },
-      { title: "Bit Planes", path: "bit-planes", mark: "✈️", color: "#55bfe9" },
-      { title: "Block Blast", path: "block-blast", mark: "🧱", color: "#ca70ee" },
-      { title: "BitLife", path: "bitlife", mark: "🧬", color: "#f0bf50" },
-      { title: "Bloons TD", path: "BTD-1", mark: "🎈", color: "#ed6679" },
-      { title: "COD Zombies", path: "cod-zombies", mark: "🧟", color: "#76c96e" },
-      { title: "Cookie Clicker", path: "cookie-clicker", mark: "🍪", color: "#dd9e50" },
-      { title: "Crossy Road", path: "crossy-road", mark: "🐔", color: "#efc656" },
-      { title: "DOOM", path: "doom", mark: "👹", color: "#df5864" },
-      { title: "Drift Boss", path: "drift-boss", mark: "🏎️", color: "#56b9ef" },
-      { title: "Drift Hunters", path: "drift-hunters", mark: "🚘", color: "#78d887" },
-      { title: "FNAF 2", path: "FNAF-2", mark: "🐻", color: "#a77aef" },
-      { title: "Flappy Bird", path: "flappy-birb", mark: "🐦", color: "#edc84f" },
-      { title: "Google Snake", path: "Google-snake", mark: "🐍", color: "#58c984" },
-      { title: "Madalin Stunt Cars 3", path: "madalin-stunt-cars-3", mark: "🏎️", color: "#e4778d" },
-      { title: "Moto X3M", path: "moto-x3m", mark: "🏍️", color: "#f09b51" },
-      { title: "Nintendo 64", path: "nintendo-64/dist/index.html", mark: "🎮", color: "#8873ec" },
-      { title: "Poly Track", path: "poly-track", mark: "🏁", color: "#52cbbb" },
-      { title: "Real Flight Simulator", path: "REAL-FS", mark: "🛩️", color: "#8daef0" },
-      { title: "Retro Bowl", path: "retro-bowl", mark: "🏈", color: "#d99b4c" },
-      { title: "Retro Bowl College", path: "retro-bowl-collage", mark: "🎓", color: "#ad83ec" },
-      { title: "Slope", path: "slope", mark: "🔴", color: "#ec5d69" },
-      { title: "Snow Rider", path: "snow-rider", mark: "🛷", color: "#71cdec" },
-      { title: "Stickman Hook", path: "stickman-hook", mark: "🪝", color: "#a779e7" },
-      { title: "Space Company", path: "space-company", mark: "🚀", color: "#8773ec" },
-      { title: "Subway Surfers Beijing", path: "subway-surfers-beijing", mark: "🚇", color: "#ed8b60" },
-      { title: "Subway Surfers SF", path: "subwaysurfers-sf", mark: "🌉", color: "#5ec9bb" },
-      { title: "Tiny Fishing", path: "tiny-fishing", mark: "🎣", color: "#5ab8e1" },
-      { title: "Tetris", path: "tetris", mark: "🧩", color: "#9b75e8", host: "nintendoboi222" },
-      { title: "Ragdoll Archers", path: "ragdoll-archers", mark: "🏹", color: "#e28c54", host: "nintendoboi222" },
-      { title: "Missiles", path: "missiles", mark: "🚀", color: "#e45b6d", host: "nintendoboi222" },
-      { title: "Craft Mine", path: "craft-mine", mark: "⛏️", color: "#d29a59", host: "nintendoboi222" }
-    ];
+    const games = config.games;
     const gamesBySlug = new Map(games.map((game) => [
       game.path.split("/")[0].toLowerCase(),
       game
     ]));
 
     function getGameUrl(game) {
-      const host = game.host || "nintendoboi22";
+      const host = game.host || config.defaultGameHost;
       return `https://${host}.github.io/games/${game.path}`;
     }
 
     function getSiteBasePath() {
       const segments = window.location.pathname.split("/").filter(Boolean);
       const routeIndex = segments.findIndex((segment, index) =>
-        segment.toLowerCase() === "games" && segments.length - index === 2
+        segment.toLowerCase() === "games" && segments.length - index <= 2
       );
 
       if (routeIndex >= 0) {
@@ -680,24 +686,32 @@
 
     function applySettings(settings) {
       const name = settings.classroomIcon
-        ? "Google Classroom"
+        ? config.classroomName
         : settings.name || defaultName;
       document.title = name;
       document.querySelector("#brand-name").textContent = name;
       document.querySelector("#headline-name").textContent = name;
       siteNameInput.value = name;
       classroomIconInput.checked = Boolean(settings.classroomIcon);
-      brandImage.src = getAssetUrl("xelora1.png");
-      siteIcon.href = getAssetUrl(settings.classroomIcon ? "google-classroom-icon.png" : "xelora1.png");
+      brandImage.src = getAssetUrl(config.siteIcon);
+      siteIcon.href = getAssetUrl(settings.classroomIcon ? config.classroomIcon : config.siteIcon);
     }
 
     function renderGameRoute() {
       if (window.location.protocol !== "file:") {
         brandLink.href = `${siteBasePath}/`;
-        document.querySelector("#back-to-games").href = `${siteBasePath}/`;
+        document.querySelector("#back-to-games").href = `${siteBasePath}/games`;
+        document.querySelector("#browse-games-link").href = `${siteBasePath}/games`;
       }
 
       const route = window.location.pathname.slice(siteBasePath.length);
+      if (/^\/games\/?$/i.test(route)) {
+        hero.hidden = true;
+        gamesSection.hidden = false;
+        gameView.hidden = true;
+        return;
+      }
+
       const match = route.match(/^\/games\/([a-z0-9-]+)\/?$/i);
       if (!match) return;
 
@@ -710,11 +724,10 @@
       gameViewTitle.textContent = game.title;
       gameFrame.title = `${game.title} game`;
       gameFrame.src = getGameUrl(game);
-      originalGameLink.href = getGameUrl(game);
     }
 
     const routeFromFallback = new URLSearchParams(window.location.search).get("route");
-    if (routeFromFallback && /^games\/[a-z0-9-]+\/?$/i.test(routeFromFallback)) {
+    if (routeFromFallback && /^games(?:\/[a-z0-9-]+)?\/?$/i.test(routeFromFallback)) {
       window.history.replaceState(null, "", `${siteBasePath}/${routeFromFallback}`);
     }
 
@@ -727,6 +740,7 @@
     fullscreenButton.addEventListener("click", async () => {
       if (!document.fullscreenEnabled || !gameFrame.requestFullscreen) {
         gameNote.textContent = "Fullscreen is not supported by this browser.";
+        gameNote.hidden = false;
         return;
       }
 
@@ -739,9 +753,14 @@
       } catch (error) {
         console.error("Could not change fullscreen mode.", error);
         gameNote.textContent = "Could not enter fullscreen. Your browser may block fullscreen for this game.";
+        gameNote.hidden = false;
       }
     });
     document.addEventListener("fullscreenchange", updateFullscreenButton);
+    document.querySelector("#discord-join").href = config.discordInviteUrl;
+    document.querySelector("#discord-footer").href = config.discordInviteUrl;
+    document.querySelector("#classroom-name-label").textContent = config.classroomName;
+    document.querySelector("#classroom-name-help").textContent = config.classroomName;
 
     try {
       const savedSettings = JSON.parse(localStorage.getItem("xelora-settings") || "{}");
@@ -778,7 +797,7 @@
     settingsForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const settings = {
-        name: classroomIconInput.checked ? "Google Classroom" : siteNameInput.value.trim(),
+        name: classroomIconInput.checked ? config.classroomName : siteNameInput.value.trim(),
         classroomIcon: classroomIconInput.checked
       };
 
@@ -812,15 +831,16 @@
       status.textContent = "Sending report…";
 
       try {
-        const response = await fetch("https://otiuevaefncnbmpmdzbe.supabase.co/functions/v1/bug-reports", {
+        const response = await fetch(config.bugReports.endpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": "sb_publishable_TDmO5K0VagyFrhyobHc1vA_Upt3Z1BB"
+            "apikey": config.bugReports.publishableKey
           },
           body: JSON.stringify({
             details,
-            timeOnSiteSeconds: Math.floor((performance.now() - pageOpenedAt) / 1000)
+            timeOnSiteSeconds: Math.floor((performance.now() - pageOpenedAt) / 1000),
+            siteVersion: config.siteVersion
           })
         });
         const result = await response.json();

@@ -12,6 +12,7 @@ const submissions = new Map();
 const publicFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
+  ["/config.js", ["config.js", "text/javascript; charset=utf-8"]],
   ["/xelora1.png", ["xelora1.png", "image/png"]],
   ["/google-classroom-icon.png", ["google-classroom-icon.png", "image/png"]]
 ]);
@@ -152,6 +153,9 @@ async function handleReport(request, response) {
   const timeOnSite = Number.isFinite(payload.timeOnSiteSeconds)
     ? formatDuration(payload.timeOnSiteSeconds)
     : "Unavailable";
+  const siteVersion = typeof payload.siteVersion === "string" && payload.siteVersion.trim()
+    ? payload.siteVersion.trim().slice(0, 80)
+    : "Unknown";
 
   try {
     discordResponse = await fetch(webhookUrl, {
@@ -168,6 +172,7 @@ async function handleReport(request, response) {
             { name: "IP address", value: ipAddress.slice(0, 100), inline: true },
             { name: "Browser", value: browser, inline: true },
             { name: "Time on page", value: timeOnSite, inline: true },
+            { name: "Site version", value: siteVersion, inline: true },
             { name: "Submitted at (UTC)", value: submittedAt.toISOString() }
           ]
         }]
@@ -208,13 +213,21 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  const gameRoute = /^\/(?:xelora\/)?games\/[a-z0-9-]+\/?$/i.test(pathname);
+  const gameRoute = /^\/(?:xelora\/)?games(?:\/[a-z0-9-]+)?\/?$/i.test(pathname);
   const routeAssetPath = pathname.startsWith("/xelora/")
     ? pathname.slice("/xelora".length)
     : pathname;
+  const gameAssetPath = routeAssetPath.startsWith("/games/")
+    ? routeAssetPath.slice("/games".length)
+    : routeAssetPath;
+  const nestedConfigAsset = /^(?:\/xelora)?\/games\/[a-z0-9-]+\/config\.js$/i.test(pathname)
+    ? publicFiles.get("/config.js")
+    : undefined;
   const publicFile =
     publicFiles.get(pathname) ||
     publicFiles.get(routeAssetPath) ||
+    publicFiles.get(gameAssetPath) ||
+    nestedConfigAsset ||
     (gameRoute ? publicFiles.get("/index.html") : undefined);
   if (!publicFile || (request.method !== "GET" && request.method !== "HEAD")) {
     response.writeHead(404);

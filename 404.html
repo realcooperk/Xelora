@@ -10,7 +10,7 @@
     <script>
       const segments = window.location.pathname.split("/").filter(Boolean);
       const routeIndex = segments.findIndex((segment, index) =>
-        segment.toLowerCase() === "games" && segments.length - index === 2
+        segment.toLowerCase() === "games" && segments.length - index <= 2
       );
 
       if (routeIndex >= 0) {

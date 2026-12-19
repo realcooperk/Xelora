@@ -3,11 +3,15 @@
 ## Game catalog
 
 The homepage shows 32 searchable game links. Each card uses a themed icon tile and opens its game in a new tab.
-Game launch routes use `/games/<game-slug>` (for example, `https://realcooperk.github.io/xelora/games/slope`). The Node server serves the homepage for these paths, and the page embeds the selected game with a fullscreen control.
+The homepage keeps the catalog hidden. Use the header’s **Games** dropdown to open `/games` with the searchable catalog in a new tab. Game launch routes use `/games/<game-slug>` (for example, `https://realcooperk.github.io/xelora/games/slope`). The Node server serves the homepage for these paths, and the page embeds the selected game with a fullscreen control.
 The included GitHub Actions workflow deploys the static site on pushes to `main` or `master`. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions**. The first deployment is required before the Pages URL becomes available.
 `404.html` restores game routes on GitHub Pages, including project sites hosted below `/<repository-name>/`. The site adjusts its asset and navigation URLs to that project path.
 
-The GitHub Pages workflow publishes only `index.html`, `404.html`, and the two image assets. It does not run the Node server; bug reports continue to use the configured Supabase Edge Function.
+The GitHub Pages workflow publishes `index.html`, `config.js`, `404.html`, and the two image assets. It does not run the Node server; bug reports continue to use the configured Supabase Edge Function.
+
+## Site configuration
+
+Edit `config.js` to change the site name/version, Discord invite, report endpoint and publishable key, logos, default game host, or game catalog. The site version is included with submitted bug reports but is not shown on the page. Never put a Discord webhook URL or other secret in this public file.
 
 ## Bug reports
 

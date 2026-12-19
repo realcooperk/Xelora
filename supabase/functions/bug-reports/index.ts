@@ -42,7 +42,7 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Report service is not configured." }, 503);
   }
 
-  let payload: { details?: unknown; timeOnSiteSeconds?: unknown };
+  let payload: { details?: unknown; timeOnSiteSeconds?: unknown; siteVersion?: unknown };
   try {
     payload = await request.json();
   } catch {
@@ -80,6 +80,10 @@ Deno.serve(async (request: Request) => {
     typeof requestedDuration === "number" && Number.isFinite(requestedDuration)
       ? requestedDuration
       : null;
+  const siteVersion =
+    typeof payload.siteVersion === "string" && payload.siteVersion.trim()
+      ? payload.siteVersion.trim().slice(0, 80)
+      : "Unknown";
   const submittedAt = new Date();
 
   try {
@@ -97,6 +101,7 @@ Deno.serve(async (request: Request) => {
             { name: "IP address", value: ipAddress, inline: true },
             { name: "Browser", value: browser, inline: true },
             { name: "Time on page", value: formatDuration(timeOnSiteSeconds), inline: true },
+            { name: "Site version", value: siteVersion, inline: true },
             { name: "Submitted at (UTC)", value: submittedAt.toISOString() }
           ]
         }]
